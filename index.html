@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Termux</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --btn: #334155;
+      --accent: #2563eb;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .calc {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .display {
+      width: 100%;
+      background: #020617;
+      color: var(--text);
+      border: 0;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 2rem;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 18px;
+      font-size: 1.25rem;
+      border: 0;
+      border-radius: 12px;
+      background: var(--btn);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.op { background: #475569; }
+    button.eq { background: var(--accent); grid-column: span 2; }
+    button.clear { background: #991b1b; }
+  </style>
+</head>
+<body>
+  <main class="calc">
+    <input id="screen" class="display" type="text" value="0" readonly />
+    <div class="grid">
+      <button class="clear" onclick="clearAll()">C</button>
+      <button class="op" onclick="delOne()">DEL</button>
+      <button class="op" onclick="addVal('%')">%</button>
+      <button class="op" onclick="addVal('/')">÷</button>
+
+      <button onclick="addVal('7')">7</button>
+      <button onclick="addVal('8')">8</button>
+      <button onclick="addVal('9')">9</button>
+      <button class="op" onclick="addVal('*')">×</button>
+
+      <button onclick="addVal('4')">4</button>
+      <button onclick="addVal('5')">5</button>
+      <button onclick="addVal('6')">6</button>
+      <button class="op" onclick="addVal('-')">−</button>
+
+      <button onclick="addVal('1')">1</button>
+      <button onclick="addVal('2')">2</button>
+      <button onclick="addVal('3')">3</button>
+      <button class="op" onclick="addVal('+')">+</button>
+
+      <button onclick="addVal('0')">0</button>
+      <button onclick="addVal('.')">.</button>
+      <button class="eq" onclick="calculate()">=</button>
+    </div>
+  </main>
+
+  <script>
+    const screen = document.getElementById("screen");
+    let expr = "";
+
+    function render() {
+      screen.value = expr || "0";
+    }
+    function addVal(v) {
+      if (expr === "Error") expr = "";
+      expr += v;
+      render();
+    }
+    function clearAll() {
+      expr = "";
+      render();
+    }
+    function delOne() {
+      expr = expr.slice(0, -1);
+      render();
+    }
+    function calculate() {
+      try {
+        const clean = expr.replace(/%/g, "*0.01");
+        if (!/^[0-9+\-*/().\s]+$/.test(clean)) throw new Error();
+        const result = Function(`"use strict"; return (${clean})`)();
+        expr = Number.isFinite(result) ? String(result) : "Error";
+      } catch {
+        expr = "Error";
+      }
+      render();
+    }
+  </script>
+</body>
+</html>
