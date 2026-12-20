@@ -11,9 +11,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Prepare web dir
-        run: mkdir -p www && cp index.html www/
+        run: |
+          mkdir -p www
+          cp -f index.html www/ || true
       - name: Setup Capacitor Android
         run: |
           npm init -y
@@ -21,14 +23,15 @@ jobs:
           npx cap init "Calculadora Termux" "com.luis.calculadoratermux" --web-dir=www
           npx cap add android
           npx cap copy android
-      - name: Force Java 17 in Gradle
+      - name: Configure Java 21 in Gradle
         run: |
-          sed -i '/android {/a \    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }' android/app/build.gradle
+          echo "org.gradle.java.home=$JAVA_HOME" > android/gradle.properties
+          sed -i 's/VERSION_17/VERSION_21/g' android/app/build.gradle || true
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
